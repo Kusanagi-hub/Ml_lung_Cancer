@@ -2,10 +2,9 @@ __pycache__/
 *.py[cod]
 .venv/
 .python-version
-data/*
-!data/README.md
-!data/.gitkeep
-!data/*.dvc
+# данные лежат в DVC: в git попадает только .dvc-указатель
+data/*.csv
+data/*.parquet
 models/*
 !models/.gitkeep
 results/*
