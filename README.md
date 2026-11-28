@@ -26,7 +26,6 @@ src/logging_setup.py   настройка logging (stdout + logs/train.log)
 src/make_sample.py     синтетический sample той же схемы (500 строк)
 tests/test_pipeline.py 8 тестов: данные, split, выбросы, SMOTE, предсказания
 scripts/make_data_v2.py    версия данных 2 (когорта 40+) для ветки data-v2
-scripts/build_report.py    сборка отчёта .docx (и .pdf через LibreOffice)
 data/                  датасеты (в Git только .dvc-указатель и README)
 models/, results/      артефакты прогонов (не версионируются)
 logs/, mlflow.db       журнал и база трекинга (не версионируются)
@@ -85,16 +84,6 @@ uv run pytest -q
 Лучший — №1; именно его значения зафиксированы в `params.yaml`. Тот же конфиг на версии v2
 (когорта 40+) даёт val ROC-AUC 0,8938 и test 0,9265 — версии различимы в MLflow по тегу
 `data_md5`.
-
-## Отчёт
-
-`Отчёт_ПЗ2_Воспроизводимые_эксперименты.docx` / `.pdf` (9 страниц) — титул РТУ МИРЭА,
-6 частей по заданию, таблица экспериментов, рисунок, листинги. Пересборка:
-
-```bash
-uv run python scripts/build_report.py
-soffice --headless --convert-to pdf "Отчёт_ПЗ2_Воспроизводимые_эксперименты.docx"
-```
 
 ## Отличия от ПЗ1
 
