@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
-# Основной сценарий запуска ML-проекта: обучение + сохранение результатов.
-# Использование:
-#   bash run.sh [--model rf|logreg|knn|svm|dt] [--data PATH] [--seed N] [--epochs N] [--output-dir DIR] [--tune]
-# Пример:
-#   bash run.sh --model rf --seed 42 --epochs 100 --output-dir results
+# ПЗ2: обучение по params.yaml. Флаги ПЗ1 сохранены и работают как переопределения.
+#   bash run.sh [--model rf|logreg|knn|svm|dt] [--data PATH] [--seed N] [--epochs N]
+#               [--output-dir DIR] [--set section.key=value] [--tune]
 set -euo pipefail
 
-MODEL="rf"
-DATA="data/Lung Cancer Dataset.csv"
-SEED="42"
-EPOCHS="100"
-OUTPUT_DIR="results"
-TUNE=""
+cd "$(dirname "$0")"
+
+MODEL=""; DATA=""; SEED=""; EPOCHS=""; OUTPUT_DIR=""; TUNE=""
+SETS=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -20,33 +16,36 @@ while [[ $# -gt 0 ]]; do
     --seed) SEED="$2"; shift 2 ;;
     --epochs) EPOCHS="$2"; shift 2 ;;
     --output-dir) OUTPUT_DIR="$2"; shift 2 ;;
+    --set) SETS+=(--set "$2"); shift 2 ;;
     --tune) TUNE="--tune"; shift ;;
     -h|--help)
-      echo "Usage: bash run.sh [--model rf|logreg|knn|svm|dt] [--data PATH] [--seed N] [--epochs N] [--output-dir DIR] [--tune]";
+      echo "Usage: bash run.sh [--model ...] [--data PATH] [--seed N] [--epochs N]"
+      echo "                  [--output-dir DIR] [--set section.key=value] [--tune]"
       exit 0 ;;
     *) echo "Unknown arg: $1" >&2; exit 1 ;;
   esac
 done
 
-mkdir -p "$OUTPUT_DIR" models data
+ARGS=()
+[[ -n "$MODEL" ]] && ARGS+=(--model "$MODEL")
+[[ -n "$DATA" ]] && ARGS+=(--data "$DATA")
+[[ -n "$SEED" ]] && ARGS+=(--seed "$SEED")
+[[ -n "$EPOCHS" ]] && ARGS+=(--epochs "$EPOCHS")
+[[ -n "$OUTPUT_DIR" ]] && ARGS+=(--output-dir "$OUTPUT_DIR")
+[[ ${#SETS[@]} -gt 0 ]] && ARGS+=("${SETS[@]}")
 
-# Если основного датасета нет — откатываемся на синтетический sample той же схемы
-if [[ ! -f "$DATA" ]]; then
-  echo "Data file '$DATA' not found, falling back to synthetic sample..."
-  DATA="data/sample.csv"
-  if [[ ! -f "$DATA" ]]; then
-    uv run python src/make_sample.py --output "$DATA" --seed "$SEED"
+export MLFLOW_DISABLE_AGENT_HINT=1
+mkdir -p logs
+
+# если датасета нет (после git clone без dvc pull) — подсказка и синтетический sample
+if [[ -z "$DATA" && ! -f "data/Lung Cancer Dataset.csv" ]]; then
+  echo "data/Lung Cancer Dataset.csv не найден: выполните 'dvc pull'." >&2
+  echo "Для быстрой проверки пайплайна используется синтетический data/sample.csv." >&2
+  if [[ ! -f "data/sample.csv" ]]; then
+    uv run python src/make_sample.py --output data/sample.csv --seed 42
   fi
+  ARGS+=(--data "data/sample.csv")
 fi
 
-echo "Training model=$MODEL data=$DATA seed=$SEED epochs=$EPOCHS tune=${TUNE:-off} -> $OUTPUT_DIR"
-uv run python src/train.py \
-  --model "$MODEL" \
-  --data "$DATA" \
-  --seed "$SEED" \
-  --epochs "$EPOCHS" \
-  --output-dir "$OUTPUT_DIR" \
-  $TUNE
-
-echo "Done. Results in $OUTPUT_DIR:"
-ls -lh "$OUTPUT_DIR"
+uv run python src/train.py "${ARGS[@]}" $TUNE
+echo "Готово. Артефакты: results/, models/, logs/train.log"

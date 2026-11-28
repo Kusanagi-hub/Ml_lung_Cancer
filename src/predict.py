@@ -14,12 +14,12 @@ import pandas as pd
 from src.utils import TARGET, apply_encoders
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-path", required=True, help="Путь к .pkl из models/")
     ap.add_argument("--input", required=True, help="CSV без целевой колонки (или с ней)")
     ap.add_argument("--output", default="results/predictions.csv")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     with open(a.model_path, "rb") as f:
         bundle = pickle.load(f)

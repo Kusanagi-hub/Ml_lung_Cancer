@@ -5,10 +5,16 @@ __pycache__/
 data/*
 !data/README.md
 !data/.gitkeep
+!data/*.dvc
 models/*
 !models/.gitkeep
 results/*
 !results/.gitkeep
+# артефакты ПЗ2: журнал и база трекинга не версионируются
+logs/
+mlflow.db
+mlflow.db-journal
+mlruns/
 *.egg-info/
 dist/
 build/

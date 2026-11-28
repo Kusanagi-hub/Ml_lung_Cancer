@@ -1,0 +1,37 @@
+# Параметры эксперимента ПЗ2 — единственный источник значений для src/train.py.
+# Всё, что раньше было зашито в код или передавалось флагами, вынесено сюда.
+data:
+  path: "data/Lung Cancer Dataset.csv"
+  target: "PULMONARY_DISEASE"
+  positive_label: "YES"
+
+split:
+  test_size: 0.20
+  val_size: 0.25        # доля от train_val: 60 / 20 / 20 от всей выборки
+  random_state: 42      # seed разбиения, одинаков во всех экспериментах
+
+model:
+  type: "rf"            # rf | logreg | knn | svm | dt (как в ПЗ1)
+  n_estimators: 400
+  max_depth: 20
+  min_samples_split: 5
+  min_samples_leaf: 1
+  n_jobs: -1
+  random_state: 42
+
+balancing:
+  method: "smote"       # smote | none
+  k_neighbors: 5
+  random_state: 42
+
+outliers:
+  columns: ["ENERGY_LEVEL", "OXYGEN_SATURATION"]
+  iqr_factor: 1.5       # границы и медиана считаются только по train
+
+run:
+  output_dir: "results"
+  models_dir: "models"
+
+tracking:
+  experiment_name: "lung_disease_rf"
+  mlflow_uri: "sqlite:///mlflow.db"

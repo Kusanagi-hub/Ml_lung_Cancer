@@ -1,0 +1,9 @@
+line-length = 100
+target-version = "py310"
+
+# проверяем только собственный код проекта, а не окружение и артефакты
+extend-exclude = [".venv", "data", "models", "results", "logs", "report_assets"]
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
